@@ -15,10 +15,15 @@ public class Rol {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(name = "nombre", length = 20, nullable = false, unique = true)
     private String nombre;
 
     public Rol() {
+    }
+
+    public Rol(Long id, String nombre) {
+        this.id = id;
+        this.nombre = nombre;
     }
 
     public Long getId() {
