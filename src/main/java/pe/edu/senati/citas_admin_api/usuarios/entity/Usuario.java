@@ -1,10 +1,17 @@
 package pe.edu.senati.citas_admin_api.usuarios.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
-import jakarta.persistence.*;
 import pe.edu.senati.citas_admin_api.roles.entity.Rol;
 
-/** Cada objeto es una fila de la tabla "usuarios" (las cuentas para iniciar sesión). */
 @Entity
 @Table(name = "usuarios")
 public class Usuario {
@@ -13,34 +20,30 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Column(name = "email", length = 100, nullable = false, unique = true)
     private String email;
 
-    // Contraseña en texto plano SOLO para aprender (la próxima clase se cifra)
-    @Column(nullable = false, length = 60)
+    @Column(name = "password", length = 60, nullable = false)
     private String password;
 
-    @Column(name = "rol_id", nullable = false)
-    private Long rolId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "rol_id", insertable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "rol_id", nullable = false)
     private Rol rol;
 
-    @Column(nullable = false)
+    @Column(name = "activo", nullable = false)
     private Boolean activo = true;
 
-    @Column(name = "creado_en", nullable = false)
+    @Column(name = "creado_en", nullable = false, updatable = false)
     private LocalDateTime creadoEn;
 
     public Usuario() {
     }
 
-    public Usuario(Long id, String email, String password, Long rolId, Boolean activo, LocalDateTime creadoEn) {
+    public Usuario(Long id, String email, String password, Rol rol, Boolean activo, LocalDateTime creadoEn) {
         this.id = id;
         this.email = email;
         this.password = password;
-        this.rolId = rolId;
+        this.rol = rol;
         this.activo = activo;
         this.creadoEn = creadoEn;
     }
@@ -67,14 +70,6 @@ public class Usuario {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public Long getRolId() {
-        return rolId;
-    }
-
-    public void setRolId(Long rolId) {
-        this.rolId = rolId;
     }
 
     public Rol getRol() {

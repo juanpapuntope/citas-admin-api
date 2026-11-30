@@ -1,8 +1,12 @@
 package pe.edu.senati.citas_admin_api.roles.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
-/** Cada objeto es una fila de la tabla "roles" (GERENTE, TERAPISTA, ADMIN, CLIENTE, RECEPCIONISTA). */
 @Entity
 @Table(name = "roles")
 public class Rol {
@@ -11,7 +15,7 @@ public class Rol {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(name = "nombre", length = 20, nullable = false, unique = true)
     private String nombre;
 
     public Rol() {
