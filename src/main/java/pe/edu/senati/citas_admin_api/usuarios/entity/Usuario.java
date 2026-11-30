@@ -76,6 +76,10 @@ public class Usuario {
         return rol;
     }
 
+    public Long getRolId() {
+        return rol != null ? rol.getId() : null;
+    }
+
     public void setRol(Rol rol) {
         this.rol = rol;
     }
