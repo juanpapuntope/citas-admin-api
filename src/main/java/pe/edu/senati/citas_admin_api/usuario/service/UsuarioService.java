@@ -11,10 +11,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.dao.DataIntegrityViolationException;
 
-import pe.edu.senati.citas_admin_api.comun.entity.Usuario;
-import pe.edu.senati.citas_admin_api.comun.entity.Rol;
-import pe.edu.senati.citas_admin_api.comun.repository.UsuarioRepository;
-import pe.edu.senati.citas_admin_api.comun.repository.RolRepository;
+import pe.edu.senati.citas_admin_api.usuarios.entity.Usuario;
+import pe.edu.senati.citas_admin_api.roles.entity.Rol;
+import pe.edu.senati.citas_admin_api.usuarios.repository.UsuarioRepository;
+import pe.edu.senati.citas_admin_api.roles.repository.RolRepository;
 import pe.edu.senati.citas_admin_api.usuario.dto.UsuarioRequest;
 import pe.edu.senati.citas_admin_api.usuario.dto.UsuarioResponse;
 
