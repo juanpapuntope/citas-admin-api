@@ -2,8 +2,10 @@ package pe.edu.senati.citas_admin_api.roles;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -33,9 +35,23 @@ class RolApiIntegrationTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @BeforeEach
+    void iniciarSesionAdmin() {
+        rest.getRestTemplate().setInterceptors(List.of());
+        ResponseEntity<JsonNode> login = rest.postForEntity("/api/auth/login",
+                Map.of("email", "admin@terapias.pe", "password", "Clave123"), JsonNode.class);
+        assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String token = login.getBody().get("token").asText();
+        rest.getRestTemplate().setInterceptors(List.of((request, body, execution) -> {
+            request.getHeaders().setBearerAuth(token);
+            return execution.execute(request, body);
+        }));
+    }
+
     @AfterEach
     void limpiarRolesCreados() {
         jdbc.update("DELETE FROM roles WHERE id > 5");
+        rest.getRestTemplate().setInterceptors(List.of());
     }
 
     @Test
