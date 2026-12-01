@@ -1,217 +1,430 @@
 {
   "info": {
-    "name": "citas-admin-api - Rama 4 (Cuentas y Auditoría)",
+    "name": "citas-admin-api - Mangel Sanchez (Rama 4 y Seguridad)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "1. Activar usuario 22 (204)",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"activo\": true\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/usuarios/22/activo",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "usuarios", "22", "activo"]
-        }
-      }
-    },
-    {
-      "name": "2. Desactivar usuario 999 no existe (404)",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"activo\": false\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/usuarios/999/activo",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "usuarios", "999", "activo"]
-        }
-      }
-    },
-    {
-      "name": "3. Cambiar password usuario 13 (204)",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"passwordActual\": \"Clave123\",\n  \"passwordNueva\": \"NuevaClave456\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/usuarios/13/password",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "usuarios", "13", "password"]
-        }
-      }
-    },
-    {
-      "name": "3b. Restaurar password usuario 13 a Clave123 (204)",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"passwordActual\": \"NuevaClave456\",\n  \"passwordNueva\": \"Clave123\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/usuarios/13/password",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "usuarios", "13", "password"]
-        }
-      }
-    },
-    {
-      "name": "4. Password actual incorrecta usuario 13 (400)",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"passwordActual\": \"PasswordErroneo\",\n  \"passwordNueva\": \"NuevaClave456\"\n}"
-        },
-        "url": {
-          "raw": "{{baseUrl}}/api/usuarios/13/password",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "usuarios", "13", "password"]
-        }
-      }
-    },
-    {
-      "name": "5. Auditoria completa (200)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/auditoria",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auditoria"]
-        }
-      }
-    },
-    {
-      "name": "6. Auditoria del usuario 3 (200)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/auditoria?usuarioId=3",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auditoria"],
-          "query": [
-            {
-              "key": "usuarioId",
-              "value": "3"
+      "name": "Seguridad",
+      "item": [
+        {
+          "name": "01. Inicio publico GET / (200)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
             }
-          ]
-        }
-      }
-    },
-    {
-      "name": "6b. Auditoria con filtros de fecha (200)",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/auditoria?usuarioId=3&desde=2026-11-01&hasta=2026-11-30",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auditoria"],
-          "query": [
+          }
+        },
+        {
+          "name": "02. Login ADMIN y guardar token (200)",
+          "event": [
             {
-              "key": "usuarioId",
-              "value": "3"
-            },
-            {
-              "key": "desde",
-              "value": "2026-11-01"
-            },
-            {
-              "key": "hasta",
-              "value": "2026-11-30"
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login exitoso (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var data = pm.response.json();",
+                  "pm.collectionVariables.set('token', data.token);"
+                ],
+                "type": "text/javascript"
+              }
             }
-          ]
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@terapias.pe\",\n  \"password\": \"Clave123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "03. Login clave incorrecta (401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@terapias.pe\",\n  \"password\": \"ClaveMala123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "04. Login rol no permitido gerente (403)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gerente@terapias.pe\",\n  \"password\": \"Clave123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "05. Login usuario inactivo (403)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ricardo.vilchez@correo.com\",\n  \"password\": \"Clave123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "06. Sin token en ruta protegida (401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
+        },
+        {
+          "name": "07. Token alterado (401)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{token}}x", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
+        },
+        {
+          "name": "08. Basic Auth ya no permite acceso (401)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "admin@terapias.pe", "type": "string" },
+                { "key": "password", "value": "Clave123", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
+        },
+        {
+          "name": "09. OWASP Admin no puede desactivar su propia cuenta (409)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/3/activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "3", "activo"]
+            }
+          }
+        },
+        {
+          "name": "10. OWASP Auditoria toma usuarioId del token ignorando body (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 15,\n  \"accion\": \"ACTUALIZAR\",\n  \"tabla\": \"parametros\",\n  \"registroId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
+        },
+        {
+          "name": "11. CORS origen permitido 5173 (200)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "OPTIONS",
+            "header": [
+              { "key": "Origin", "value": "http://localhost:5173" },
+              { "key": "Access-Control-Request-Method", "value": "GET" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/parametros",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "parametros"]
+            }
+          }
+        },
+        {
+          "name": "12. CORS origen no permitido sitio-malo.com (403)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "OPTIONS",
+            "header": [
+              { "key": "Origin", "value": "http://sitio-malo.com" },
+              { "key": "Access-Control-Request-Method", "value": "GET" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/parametros",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "parametros"]
+            }
+          }
         }
-      }
+      ]
     },
     {
-      "name": "7. Registrar una accion valida (201)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "rama-4-cuentas-auditoria",
+      "item": [
+        {
+          "name": "1. Activar usuario 22 (204)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/22/activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "22", "activo"]
+            }
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"usuarioId\": 3,\n  \"accion\": \"CREAR\",\n  \"tabla\": \"servicios\",\n  \"registroId\": 10\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/auditoria",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auditoria"]
-        }
-      }
-    },
-    {
-      "name": "8. Registrar accion invalida BORRAR (400)",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+        {
+          "name": "2. Desactivar usuario 999 no existe (404)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/999/activo",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "999", "activo"]
+            }
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"usuarioId\": 3,\n  \"accion\": \"BORRAR\",\n  \"tabla\": \"servicios\",\n  \"registroId\": 10\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/auditoria",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "auditoria"]
+        {
+          "name": "3. Cambiar password usuario 13 (204)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordActual\": \"Clave123\",\n  \"passwordNueva\": \"NuevaClave456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/13/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "13", "password"]
+            }
+          }
+        },
+        {
+          "name": "3b. Restaurar password usuario 13 a Clave123 (204)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordActual\": \"NuevaClave456\",\n  \"passwordNueva\": \"Clave123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/13/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "13", "password"]
+            }
+          }
+        },
+        {
+          "name": "4. Password actual incorrecta usuario 13 (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordActual\": \"PasswordErroneo\",\n  \"passwordNueva\": \"NuevaClave456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/usuarios/13/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "usuarios", "13", "password"]
+            }
+          }
+        },
+        {
+          "name": "5. Auditoria completa (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
+        },
+        {
+          "name": "6. Auditoria del usuario 3 (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria?usuarioId=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"],
+              "query": [
+                { "key": "usuarioId", "value": "3" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "6b. Auditoria con filtros de fecha (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria?usuarioId=3&desde=2026-11-01&hasta=2026-11-30",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"],
+              "query": [
+                { "key": "usuarioId", "value": "3" },
+                { "key": "desde", "value": "2026-11-01" },
+                { "key": "hasta", "value": "2026-11-30" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "7. Registrar una accion valida (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"CREAR\",\n  \"tabla\": \"servicios\",\n  \"registroId\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
+        },
+        {
+          "name": "8. Registrar accion invalida BORRAR (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"BORRAR\",\n  \"tabla\": \"servicios\",\n  \"registroId\": 10\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auditoria",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auditoria"]
+            }
+          }
         }
-      }
+      ]
     }
   ]
 }
