@@ -3,13 +3,14 @@ package pe.edu.senati.citas_admin_api.usuario.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import pe.edu.senati.citas_admin_api.usuarios.entity.Usuario;
 import pe.edu.senati.citas_admin_api.roles.entity.Rol;
@@ -25,15 +26,18 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final RolRepository rolRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final PasswordEncoder encoder;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             RolRepository rolRepository,
-            JdbcTemplate jdbcTemplate) {
+            JdbcTemplate jdbcTemplate,
+            PasswordEncoder encoder) {
 
         this.usuarioRepository = usuarioRepository;
         this.rolRepository = rolRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.encoder = encoder;
     }
 
     // 1. LISTAR USUARIOS
@@ -69,8 +73,16 @@ public class UsuarioService {
     // 3. REGISTRAR USUARIO
     public UsuarioResponse registrar(UsuarioRequest request) {
 
+        if (request == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Los datos del usuario son obligatorios"
+            );
+        }
+
         if (!StringUtils.hasText(request.getPassword())
                 || request.getPassword().length() < 8) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "La contraseña debe tener al menos 8 caracteres"
@@ -84,11 +96,18 @@ public class UsuarioService {
         Usuario usuario = new Usuario();
 
         usuario.setEmail(request.getEmail());
-        usuario.setPassword(request.getPassword());
+
+        // Cifrar contraseña utilizando BCrypt
+        usuario.setPassword(encoder.encode(request.getPassword()));
+
         usuario.setRol(rol);
+
         usuario.setActivo(
-                request.getActivo() != null ? request.getActivo() : true
+                request.getActivo() != null
+                        ? request.getActivo()
+                        : true
         );
+
         usuario.setCreadoEn(LocalDateTime.now());
 
         Usuario guardado = usuarioRepository.save(usuario);
@@ -98,6 +117,13 @@ public class UsuarioService {
 
     // 4. ACTUALIZAR USUARIO
     public UsuarioResponse actualizar(Long id, UsuarioRequest request) {
+
+        if (request == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Los datos del usuario son obligatorios"
+            );
+        }
 
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -122,7 +148,10 @@ public class UsuarioService {
                 );
             }
 
-            usuario.setPassword(request.getPassword());
+            // Cifrar la nueva contraseña con BCrypt
+            usuario.setPassword(
+                    encoder.encode(request.getPassword())
+            );
         }
 
         if (request.getActivo() != null) {
@@ -179,7 +208,9 @@ public class UsuarioService {
                 ));
     }
 
-    private void verificarCorreoDisponible(String email, Long idActual) {
+    private void verificarCorreoDisponible(
+            String email,
+            Long idActual) {
 
         if (!StringUtils.hasText(email)) {
             throw new ResponseStatusException(
@@ -190,7 +221,9 @@ public class UsuarioService {
 
         usuarioRepository.findByEmail(email).ifPresent(usuario -> {
 
-            if (idActual == null || !usuario.getId().equals(idActual)) {
+            if (idActual == null
+                    || !usuario.getId().equals(idActual)) {
+
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
                         "El correo ya está registrado"
@@ -211,7 +244,8 @@ public class UsuarioService {
         for (String tabla : tablas) {
 
             Integer cantidad = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM " + tabla + " WHERE usuario_id = ?",
+                    "SELECT COUNT(*) FROM " + tabla
+                            + " WHERE usuario_id = ?",
                     Integer.class,
                     usuarioId
             );
